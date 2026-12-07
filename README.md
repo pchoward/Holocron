@@ -1,20 +1,33 @@
-# Project Holocron
+# Holocron — Secure Hybrid Multicloud Reference Architecture
 
-**Build anywhere. Connect everything. Automate everything possible.**
+A cost-aware, automated reference architecture for on-premises infrastructure and public cloud services. The project demonstrates infrastructure as code, Zero Trust networking, DevSecOps, observability, FinOps and disaster recovery.
 
-A personal hybrid multicloud platform with a target of zero recurring cloud expenditure (not a guarantee). Design-stage only; no infrastructure is deployed.
+**Status:** Design and foundation engineering. No infrastructure deployed. Target recurring cloud spend: $0, subject to verified eligibility and usage.
 
-| Site | Platform | Purpose |
-|---|---|---|
-| HOTH | Proxmox | Primary compute, containers, local storage |
-| CORUSCANT | Azure | Arc management, identity, serverless applications |
-| TATOOINE | AWS | Serverless recovery automation |
-| NABOO | Google Cloud | Independent monitoring |
-| ENDOR | Oracle Cloud | Standby compute, subject to capacity |
-| BESPIN | Cloudflare | Edge routing and encrypted backup storage |
+| Platform | Proposed role |
+|---|---|
+| Proxmox | On-premises compute |
+| Microsoft Azure | Management, identity and serverless applications |
+| AWS | Recovery automation |
+| Google Cloud | Independent monitoring |
+| Oracle Cloud | Standby compute |
+| Cloudflare | Edge services and encrypted backup storage |
 
-OpenTofu provisions resources; cloud-init bootstraps guests; Ansible configures them; Docker Compose runs services. Tailscale connects eligible nodes; authenticated APIs connect serverless workloads. GitHub Actions orchestrates approved changes. Prometheus and Grafana provide observability; Restic protects data; a custom Holocron dashboard integrates inventory, connectivity, costs and recovery status.
+OpenTofu provisions independent stacks; cloud-init and Ansible configure guests; Docker Compose runs services. Tailscale provides restricted private access. GitHub Actions validates and orchestrates reviewed changes. Prometheus, Grafana and Restic support monitoring and recovery.
 
-See [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), and [agent instructions](AGENTS.md).
+## Design priorities
+- Assume breach; deny lateral movement between providers and into the home network.
+- Protect home management, personal devices and backups using independent local controls.
+- Rebuild explicitly owned disposable infrastructure from code and restore data separately.
+- Verify ongoing free allowances and block unknown costs.
+- Document architectural decisions, threat models, operational runbooks, test evidence, cost trade-offs and enterprise scaling considerations.
+- Use professional, descriptive service names and neutral diagrams.
 
-Public repository: use illustrative configuration only; keep real inventory, network details, state and secrets outside Git.
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security model](docs/SECURITY.md)
+- [Recovery and rebuild](docs/RECOVERY.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Contributor and agent instructions](AGENTS.md)
+
+This public repository contains illustrative configuration only. Real inventory, credentials, network topology and infrastructure state belong in protected storage.

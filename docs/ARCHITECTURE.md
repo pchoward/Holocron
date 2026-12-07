@@ -1,34 +1,39 @@
-# Architecture (proposed)
+# Proposed architecture
 
 ```mermaid
 flowchart TD
-  GitHub --> CI[GitHub Actions: validate / plan / approve]
-  CI --> Tofu[OpenTofu]
-  CI --> Ansible
-  Tofu --> Home[HOTH / Proxmox]
-  Tofu --> Azure
-  Tofu --> AWS
-  Tofu --> GCP
-  Tofu --> OCI[Oracle Cloud]
-  Tofu --> CF[Cloudflare]
-  Ansible --> Home
-  Ansible --> GCP
-  Ansible --> OCI
-  Home --- Mesh[Tailscale private mesh]
-  GCP --- Mesh
-  OCI --- Mesh
-  Azure -. eligible node or supported integration .- Mesh
-  AWS -. authenticated APIs .- Mesh
-  CF -. authenticated origins / APIs .- Mesh
-  Home --> Arc[Azure Arc: supported guests]
-  Mesh --> Obs[Prometheus / Grafana]
-  Obs --> Portal[Holocron dashboard]
+  Repo[GitHub: desired configuration] --> CI[Reviewed cloud deployment pipelines]
+  CI --> Azure[Azure]
+  CI --> AWS[AWS]
+  CI --> GCP[Google Cloud]
+  CI --> OCI[Oracle Cloud]
+  CI --> Edge[Cloudflare]
+  Admin[Trusted administration device] --> Access[Default-deny private access]
+  Access --> Azure
+  Access --> GCP
+  Access --> OCI
+  Admin --> Local[Locally initiated deployment]
+  Local --> Lab[Isolated Proxmox lab guests]
+  Lab --> Telemetry[Outbound scoped telemetry]
+  Azure --> Telemetry
+  GCP --> Telemetry
+  OCI --> Telemetry
+  Telemetry --> Portal[Read-only infrastructure portal]
+  subgraph Protected home zones
+    Mgmt[Hypervisor and IPMI]
+    LAN[Personal LAN]
+    Backup[Recovery storage]
+  end
+  Local --> Mgmt
 ```
 
-## Network and recovery
-Illustrative reserved ranges: Azure 10.80.0.0/16, AWS 10.81.0.0/16, GCP 10.82.0.0/16, OCI 10.83.0.0/16. Verify actual home and cloud addressing before selecting routes. Start with node-to-node connectivity, then narrowly scoped subnet routing with return routes and DNS. Serverless services are not automatically mesh members.
+Arrows describe intended control or data flows, not unrestricted network routes. Cloud environments are independent security zones. Serverless workloads are not automatically private mesh members. No cloud workload has a home route by default.
 
-Start with a stateless test app on home and standby locations. Independent health checks, authenticated origins, bounded retries and manual recovery override. Test failover and failback before introducing stateful workloads. Encrypted Restic backups to independent destinations with restore tests; keep recovery keys and state recovery independent of HOTH. Free-tier storage is for small critical datasets, not entire VM images.
+## Implementation
+OpenTofu creates resources; cloud-init and Ansible configure guests; Docker Compose deploys workloads. Independent state and identities per provider and responsibility. Separate home provisioning from cloud CI. Start with individual test nodes, not site-wide subnet routing. Validate address overlap, firewall and VLAN capabilities before any networking changes.
 
-## Cost and security
-Maintain a dated, sourced catalog of approved resource profiles, region/account eligibility, metered usage and ancillary costs. Block unknown or disallowed plans with policy checks. Monitor quotas, egress, storage and API use. Never assume a budget alert stops billing. Keep separate state and least-privilege identities per stack. Use isolated trusted runners or an approved private network connection for Proxmox. No cloud account or workload is authorized for deployment by this document.
+## Resilience and cost
+Start with stateless failover and authenticated health checks, then independently protected encrypted data backups. Use approved free-tier profiles backed by dated official sources, usage monitoring and deny-by-default cost policy. No guarantees of zero billing. Dashboard access is read-only initially.
+
+## Professional evidence
+Maintain architecture decision records, threat model, cost catalog, deployment and incident runbooks, test results and enterprise scaling trade-offs. Distinguish proposed designs from validated capabilities.
